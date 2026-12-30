@@ -62,4 +62,14 @@ Ouvrir le site, s'authentifier avec `API_SECRET`, puis créer dans `/admin` un j
 | Compilation « Killed » | Mémoire insuffisante : ajouter du swap |
 
 ## Sauvegardes
-Les sauvegardes de bases de données de Ploi ne couvrent pas MongoDB. Prévoir un cron `mongodump` et une copie hors du serveur.
+Les sauvegardes de bases de données de Ploi ne couvrent pas MongoDB. `backup-mongodb.sh` garde 14 jours de
+sauvegardes dans `/home/ploi/backups/nightscout`. Tâche cron, utilisateur `ploi`, `15 3 * * *` :
+
+    bash /home/ploi/nightscout.aphgadesign.com/deploy/ploi/backup-mongodb.sh > /home/ploi/backup-nightscout.log 2>&1
+
+Ces fichiers sont sur le même serveur que la base : en garder aussi une copie ailleurs.
+
+Restaurer (remplace le contenu actuel des collections; arrêter Nightscout avant) :
+
+    cd /home/ploi/nightscout.aphgadesign.com
+    mongorestore --uri="$(node --env-file=.env -p process.env.MONGODB_URI)" --drop --gzip --archive=FICHIER.archive.gz
